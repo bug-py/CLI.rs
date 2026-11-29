@@ -16,10 +16,10 @@ fn main() {
             .read_line(&mut input)
             .expect("Failed to read");
         
-        let line :Vec<&str>=input.trim().split_whitespace().collect();
+        let mut line :Vec<&str>=input.trim().split_whitespace().collect();
         if line.len()==0 { continue; }
 
-        match command::command_map().get(line[0]){
+        match command::command_map().get(line.remove(0)){
             Some(command) => command.execute(line),
             None => println!("Command not found"),
         }
