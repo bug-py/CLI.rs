@@ -10,26 +10,30 @@ pub struct Command{
 impl Command{
     pub fn execute(&self,args:Vec<&str>) {
         let argc=args.len();
-    
+        println!("");
         if self.variadic {
             if self.argc > argc{
-                println!("ERROR");
+                println!("{} requires a minimum of {} arguments",self.name,self.argc);
+                println!("You have provided {}\n",argc);
                 return;
             }
         }else{
             if self.argc != argc{
-                println!("ERROR");
+                println!("{} expects exactly  {} arguments",self.name,self.argc);
+                println!("You have provided {}\n",argc);
                 return;
             }
 
         }
         (self.func)(args);
+        println!("");
     }
 }
 
-pub const QUIT:Command=Command { name:"QUIT",help:"QUIT",func : quit,argc:0,variadic:false };
+pub const QUIT:Command=Command { name:"QUIT",help:"QUIT",func : quit,argc:0,variadic: true };
 pub const HELP:Command=Command { name:"HELP",help:"HELP",func :help, argc:1,variadic:false};
 pub const CALC:Command=Command {name:"CALC",help:"CALC",func : calc,argc:1,variadic:true};
+
 pub fn command_map() -> HashMap<&'static str,Command> {
     return HashMap::from([
         (QUIT.name, QUIT),
@@ -40,13 +44,13 @@ pub fn command_map() -> HashMap<&'static str,Command> {
 fn calc(args:Vec<&str>){
     let argc=args.len();
     if argc%2==0 {
-        println!("PARSING ERROR");
+        println!("Incomplete arguments");
         return;
     }
     let mut acc :f64= match args[0].parse() {
         Ok(number) => number,
         Err(_) =>{
-            println!("PARSING ERROR");
+            println!("Parsing error number : {}",args[0]);
             return;
         },
     };
@@ -56,7 +60,7 @@ fn calc(args:Vec<&str>){
         let number:f64 = match operand.parse(){
             Ok(n) => n,
             Err(_) =>{
-                println!("PARSING ERROR");
+                println!("Parsing error number : {}",operand);
                 return;
             }
         };
@@ -75,15 +79,17 @@ fn calc(args:Vec<&str>){
             },
             "%" => {
                 if number==0.0 {
-                    println!("Error division zero");
+                    println!("Error modulo zero");
                     return;
                 }
                 acc%=number
             },
             _ => {
-                println!("Operator invalid");
+                println!("Operator invalid {}",operator);
+                println!("The valid operators are : + - * / %");
                 return;
             },
+
         };
        
     }
@@ -91,9 +97,10 @@ fn calc(args:Vec<&str>){
 
 }
 fn help(args:Vec<&str>){
-    match command_map().get(args[0]){
+    let command : &str =&args[0].to_uppercase();
+    match command_map().get(command){
         Some(command) => println!("{}",command.help),
-        None => println!("'Not exist command '{}'",args[1]),
+        None => println!("Not exist command : {}",args[0]),
     }
 }
 fn quit(_args:Vec<&str>) {

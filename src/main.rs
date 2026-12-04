@@ -18,8 +18,8 @@ fn main() {
         
         let mut line :Vec<&str>=input.trim().split_whitespace().collect();
         if line.len()==0 { continue; }
-
-        match command::command_map().get(line.remove(0)){
+        let command : &str =&line.remove(0).to_uppercase();
+        match command::command_map().get(command){
             Some(command) => command.execute(line),
             None => println!("Command not found"),
         }
