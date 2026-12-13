@@ -1,5 +1,6 @@
 use std::process;
 use std::collections::HashMap;
+use crate::colors;
 pub struct Command{
     pub name : &'static str,
     pub help : &'static str,
@@ -33,12 +34,15 @@ impl Command{
 pub const QUIT:Command=Command { name:"QUIT",help:"QUIT",func : quit,argc:0,variadic: true };
 pub const HELP:Command=Command { name:"HELP",help:"HELP",func :help, argc:1,variadic:false};
 pub const CALC:Command=Command {name:"CALC",help:"CALC",func : calc,argc:1,variadic:true};
-
+pub const CLEAR:Command=Command {name:"CLEAR", help:"CLEAR",func :clear,argc:0,variadic:false};
+pub const COLOR:Command=Command {name:"COLOR", help:"CLEAR",func:color,argc:0,variadic:true};
 pub fn command_map() -> HashMap<&'static str,Command> {
     return HashMap::from([
         (QUIT.name, QUIT),
         (HELP.name, HELP),
-        (CALC.name,CALC)
+        (CALC.name,CALC),
+        (CLEAR.name,CLEAR),
+        (COLOR.name,COLOR),
         ])
 }
 fn calc(args:Vec<&str>){
@@ -102,6 +106,33 @@ fn help(args:Vec<&str>){
         Some(command) => println!("{}",command.help),
         None => println!("Not exist command : {}",args[0]),
     }
+}
+fn color(args:Vec<&str>){
+    if args.len()==0{
+        colors::TerminalCommand::ResetColor.execute();
+    }
+    if args.len()>0{
+        match colors::Color::str_to_color(args[0]){
+            Ok(color) => color.fg_color(),
+            Err(_) => {
+                println!("colorfg not valid {}",args[0]);
+                return;
+            },
+        };
+    }
+    if args.len()>1{
+        match colors::Color::str_to_color(args[1]){
+            Ok(color) => color.bg_color(),
+            Err(_) => {
+                println!("colorbg not valid {}",args[1]);
+                return;
+            },
+        };
+    }
+    
+}
+fn clear(_args:Vec<&str>){
+    colors::TerminalCommand::Clear.execute();
 }
 fn quit(_args:Vec<&str>) {
     process::exit(0);
