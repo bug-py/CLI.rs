@@ -1,15 +1,13 @@
-mod command;
 use std::io::{stdout,stdin,Write};
-
+mod command;
+mod colors;
 fn main() {
     let mut input=String::new();
     loop{
         print!("    >> ");
-
         stdout()
             .flush()
             .expect("Failed to flush");
-
         input.clear();
 
         stdin()
@@ -23,7 +21,6 @@ fn main() {
             Some(command) => command.execute(line),
             None => println!("Command not found"),
         }
-        
     }
 
 }
